@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollProvider } from './components/ScrollProvider';
 import { HashScroll } from './components/HashScroll';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { Web3Grid } from './components/Web3Grid';
-import { Team } from './components/Team';
+import { Services } from './components/Services';
+import { Features } from './components/Features';
+import { MorphSection } from './components/MorphSection';
+import { UseCases } from './components/UseCases';
+import { HowItWorks } from './components/HowItWorks';
+import { Faq } from './components/Faq';
 import { Waitlist } from './components/Waitlist';
 import { WaitlistAdmin } from './components/WaitlistAdmin';
 import { WaitlistPage } from './components/WaitlistPage';
@@ -29,6 +33,7 @@ const isWaitlistPage =
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
+  const finishIntro = useCallback(() => setLoaded(true), []);
 
   if (isWaitlistAdmin) {
     return <WaitlistAdmin />;
@@ -40,18 +45,21 @@ export default function App() {
 
   return (
     <>
-      {!loaded && <Preloader onDone={() => setLoaded(true)} />}
+      {!loaded && <Preloader onDone={finishIntro} />}
       <ScrollProvider>
         <HashScroll ready={loaded} />
-        <div className="relative min-h-screen bg-black text-white selection:bg-blue-500/30 selection:text-white">
+        <div inert={!loaded} className="relative min-h-screen bg-black text-white selection:bg-blue-500/30 selection:text-white">
           <div className="grain-overlay" />
-          <div className="vignette" />
 
-          <Navbar />
+          <Navbar ready={loaded} />
 
-          <Hero />
-          <Web3Grid />
-          <Team />
+          <Hero ready={loaded} />
+          <Features />
+          <Services />
+          <MorphSection />
+          <UseCases />
+          <HowItWorks />
+          <Faq />
           <Waitlist />
           <Footer />
         </div>

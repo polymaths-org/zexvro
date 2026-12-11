@@ -14,12 +14,12 @@ export const activeServices: ServiceItem[] = [
   {
     id: 'zer0',
     name: 'Zer0',
-    headline: 'Private by default. Verifiable when it matters.',
-    shortDesc: 'Zero-knowledge privacy for business payments',
+    headline: 'Explore privacy for business payments.',
+    shortDesc: 'Zero-knowledge payment tooling in development',
     fullDesc:
-      'Transaction privacy for teams that need Web3 settlement without public exposure. Dashboard, pay flows, proofs, and stealth tooling — enterprise-grade privacy without the jargon.',
+      'A workspace for payment flows, proofs, and stealth tooling. The privacy protocol is under active development; availability depends on the environment and funding restrictions.',
     iconName: 'ShieldCheck',
-    techDetails: ['ZK proofs', 'Stealth addresses', 'Pay party', 'Compliance view-keys'],
+    techDetails: ['ZK proofs', 'Stealth tooling', 'Payment workflows'],
     hologramColor: 'from-violet-500/20 via-purple-500/10 to-transparent',
     ...logos('zer0'),
   },
@@ -29,7 +29,7 @@ export const activeServices: ServiceItem[] = [
     headline: 'Turn Web2 into Web3 — step by step.',
     shortDesc: 'Transformation agent for Web2 → Web3 migration',
     fullDesc:
-      'Inspect repos, explain migration work, and deploy through CLI and web. Shared memory between agents so ZEXVRO stays agent-first — not a bolt-on chatbot.',
+      'Start with your existing code, understand the integration work, and build a migration plan with an agent. CLI and web workflows keep project context close to the work.',
     iconName: 'Zap',
     techDetails: ['CLI + web agent', 'Repo inspection', 'Persistent memory', 'Deploy assist'],
     hologramColor: 'from-amber-500/20 via-orange-500/10 to-transparent',
@@ -38,12 +38,12 @@ export const activeServices: ServiceItem[] = [
   {
     id: 'reqwid',
     name: 'REQWID',
-    headline: 'Know who — or what — is calling.',
-    shortDesc: 'Human vs agent classification for product flows',
+    headline: 'Give humans and agents the right access.',
+    shortDesc: 'Human and agent capability checks for product flows',
     fullDesc:
-      'SDK/API that labels internet users as human or agent with confidence scores. Foundation for HDM-style human data markets and gated access — without claiming perfect detection.',
+      'SDK and API flows for human verification, agent authentication, and action-level access policies. Verification strength depends on the ceremony and policy you choose.',
     iconName: 'UserCheck',
-    techDetails: ['SDK / API', 'Confidence scores', 'Appeal flow', 'Privacy model'],
+    techDetails: ['SDK / API', 'Human verification', 'Agent capabilities'],
     hologramColor: 'from-blue-500/20 via-indigo-500/10 to-transparent',
     ...logos('reqwid'),
   },

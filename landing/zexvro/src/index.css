@@ -30,6 +30,61 @@ html {
   scroll-behavior: smooth;
 }
 
+:where(a, button, summary, input):focus-visible {
+  outline: 2px solid #8ca6ff;
+  outline-offset: 4px;
+}
+
+.site-navbar {
+  width: min(250px, calc(100vw - 32px));
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease;
+}
+
+.site-navbar[data-expanded="true"] {
+  width: min(940px, calc(100vw - 32px));
+  transition-delay: 0ms;
+}
+
+.site-nav-links {
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 140ms ease, transform 200ms ease;
+}
+
+[data-expanded="true"] .site-nav-links {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 140ms;
+}
+
+.site-mobile-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 160ms ease, transform 200ms ease, visibility 200ms;
+}
+
+.site-mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+@media (min-width: 1024px) {
+  .site-navbar { width: 218px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
 @keyframes liquidGlassShimmer {
   0% { transform: translateX(-40%); opacity: 0.35; }
   50% { transform: translateX(120%); opacity: 0.7; }
@@ -41,7 +96,9 @@ html {
 }
 
 /* Temporary anchors until dedicated pages exist */
-#team {
+#why,
+#how,
+#faq {
   scroll-margin-top: 96px;
 }
 
@@ -75,11 +132,17 @@ html.lenis {
   bottom: -50%;
   width: 200%;
   height: 200%;
-  background: transparent url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.02"/%3E%3C/svg%3E') repeat;
+  background: transparent url('./assets/grain.webp?no-inline') repeat;
   opacity: 0.4;
   pointer-events: none;
   z-index: 9999;
   animation: grain 8s steps(10) infinite;
+  will-change: transform;
+}
+
+/* Hold the decorative grain still while the mascot needs continuous video frames. */
+body:has([data-morph-playing]) .grain-overlay {
+  animation-play-state: paused;
 }
 
 @keyframes grain {
@@ -251,4 +314,3 @@ html.lenis {
   transform-style: preserve-3d;
   animation: spin3D 25s linear infinite;
 }
-

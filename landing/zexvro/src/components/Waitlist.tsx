@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { BlurText } from './BlurText';
+import { reveal } from '../lib/reveal';
 import { joinWaitlist } from '../lib/waitlist';
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
 export const Waitlist: React.FC = () => {
+  const reduced = useReducedMotion();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'joined' | 'already' | 'error'>('idle');
   const [error, setError] = useState('');
@@ -47,10 +46,7 @@ export const Waitlist: React.FC = () => {
 
       <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-center">
         <motion.div
-          initial={{ opacity: 0, filter: 'blur(28px)', y: 36, scale: 0.94 }}
-          whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.45 }}
-          transition={{ duration: 1.35, ease }}
+          {...reveal(reduced)}
           className="mb-10 flex flex-col items-center gap-4"
         >
           <img
@@ -65,42 +61,32 @@ export const Waitlist: React.FC = () => {
           />
         </motion.div>
 
-        <BlurText
-          text="Get early access"
-          animateBy="words"
-          delay={120}
-          direction="top"
-          replay
-          as="h2"
-          className="font-pixel text-2xl sm:text-3xl md:text-4xl font-bold text-white justify-center mb-4 tracking-wide"
-        />
+        <motion.h2 {...reveal(reduced)} className="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">Build your next step.</motion.h2>
 
         <motion.p
-          initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false }}
-          transition={{ duration: 0.8, delay: 0.2, ease }}
+          {...reveal(reduced, 0.05)}
           className="text-sm sm:text-base text-white/65 font-medium max-w-md leading-relaxed mb-10"
         >
-          Join the waitlist — be first when ZEXVRO opens for builders.
+          Join the waitlist for access updates. Tell us about your project when
+          you are ready to get started.
         </motion.p>
 
         <motion.form
           onSubmit={onSubmit}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ duration: 0.7, delay: 0.28, ease }}
+          {...reveal(reduced, 0.1)}
           className="w-full max-w-md flex flex-col sm:flex-row gap-3"
         >
           <input
+            aria-label="Email address"
+            name="email"
+            autoComplete="email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
             disabled={done || status === 'loading'}
-            className="flex-1 rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-white/35 transition-colors disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-white/35 transition-colors disabled:opacity-60"
           />
           <button
             type="submit"
@@ -119,7 +105,7 @@ export const Waitlist: React.FC = () => {
         </motion.form>
 
         {status === 'error' && error && (
-          <p className="mt-4 text-sm text-red-400/90">{error}</p>
+          <p role="alert" className="mt-4 text-sm text-red-400/90">{error}</p>
         )}
         {status === 'already' && (
           <p className="mt-4 text-sm text-white/50">This email is already on the waitlist.</p>

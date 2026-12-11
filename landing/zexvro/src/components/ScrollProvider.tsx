@@ -18,12 +18,13 @@ export const ScrollProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (typeof window === 'undefined') return;
 
     // Initialize Lenis
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const lenis = new Lenis({
-      duration: 1.4,
+      duration: reduced.matches ? 0 : 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo style
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true,
+      smoothWheel: !reduced.matches,
       wheelMultiplier: 1.1,
     });
 

@@ -5,14 +5,16 @@ type FooterItem = { label: string; href: string; plain?: boolean };
 
 const LINKS: Record<string, FooterItem[]> = {
   Product: [
-    { label: 'Platform', href: '#about' },
-    { label: 'Services', href: '#about' },
+    { label: 'Platform', href: '#platform' },
+    { label: 'Services', href: '#services' },
+    { label: 'Morph', href: '#morph' },
     { label: 'Web3 Labs', href: 'https://labs.zexvro.in' },
     { label: 'Waitlist', href: '#waitlist' },
   ],
   Company: [
-    { label: 'Team', href: '#team' },
-    { label: 'About', href: '#about' },
+    { label: 'Use cases', href: '#use-cases' },
+    { label: 'How it works', href: '#how' },
+    { label: 'FAQ', href: '#faq' },
     { label: 'Contact', href: '#contact' },
   ],
   Contact: [
@@ -87,9 +89,9 @@ export const Footer: React.FC = () => {
               </div>
 
               {/* Link columns */}
-              <div className="md:col-span-7 grid grid-cols-3 gap-6">
+              <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-6">
                 {Object.entries(LINKS).map(([group, items]) => (
-                  <div key={group}>
+                  <div key={group} className={group === 'Contact' ? 'col-span-2 sm:col-span-1' : ''}>
                     <h4 className="font-pixel text-[9px] tracking-[0.28em] uppercase text-white/40 mb-4">
                       {group}
                     </h4>
@@ -104,7 +106,7 @@ export const Footer: React.FC = () => {
                           ) : (
                             <a
                               href={item.href}
-                              className="text-sm font-medium text-white/55 hover:text-white transition-colors break-all"
+                              className="text-[13px] font-medium text-white/55 hover:text-white transition-colors break-words"
                             >
                               {item.label}
                             </a>
