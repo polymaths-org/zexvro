@@ -15,9 +15,8 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks: {
-            'three-core': ['three', '@react-three/fiber', '@shadergradient/react', 'three-stdlib', 'camera-controls'],
             'gsap': ['gsap'],
-            'motion': ['motion', 'framer-motion'],
+            'motion': ['motion'],
           },
         },
       },

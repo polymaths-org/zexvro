@@ -1,112 +1,71 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { GlassIconReveal } from './ui/liquid-glass-logo-reveal';
+import { ease } from '../lib/reveal';
 
-const GIF = '/zexvro-laoding-ani-nobg.gif';
-const INTRO = '/watermark-removed-Brand_intro_animation_logo_assembly_202607162304.mp4';
-
-const ASSETS = [
-  '/cubes.webp',
-  '/deploy-nfts-clicks.webp',
-  '/mobile_statue.webp',
-  '/logo-transparent.png',
-  '/wordmark-transparent.png',
-  '/brand-mark.png',
-  '/paris1.png',
-  '/paris2.png',
-  '/rushi1.png',
-  '/rushi2.png',
-  '/services/morph-64.png',
-  '/services/morph.svg',
-  '/services/zer0-64.png',
-  '/services/reqwid-64.png',
-  '/services/nfto-64.png',
-  '/services/dedsec-64.png',
-];
+const ASSETS = ['/Dashboard.png', '/logo-transparent.png'];
 
 export function Preloader({ onDone }: { onDone: () => void }) {
-  const [phase, setPhase] = useState<'loading' | 'intro'>('loading');
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const settledRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const reduced = useReducedMotion();
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [revealDone, setRevealDone] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const finishReveal = useCallback(() => setRevealDone(true), []);
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
-  }, []);
-
-  useEffect(() => {
-    let imagesLoaded = 0;
-    let fontsReady = false;
-    const total = ASSETS.length;
-
-    function proceed() {
-      if (settledRef.current) return;
-      settledRef.current = true;
-      timerRef.current = setTimeout(() => setPhase('intro'), 1200);
-    }
-
-    function checkBoth() {
-      if (imagesLoaded >= total && fontsReady) proceed();
-    }
-
-    ASSETS.forEach((src) => {
-      const img = new Image();
-      img.onload = img.onerror = () => {
-        imagesLoaded++;
-        checkBoth();
-      };
-      img.src = src;
+    let cancelled = false;
+    const images = ASSETS.map((src) => new Promise<void>((resolve) => {
+      const image = new Image();
+      image.onload = image.onerror = () => resolve();
+      image.src = src;
+    }));
+    void Promise.allSettled([...images, document.fonts.ready]).then(() => {
+      if (!cancelled) setAssetsReady(true);
     });
 
-    document.fonts.ready
-      .then(() => {
-        fontsReady = true;
-        checkBoth();
-      })
-      .catch(() => {
-        fontsReady = true;
-        checkBoth();
-      });
-
-    const vid = document.createElement('video');
-    vid.preload = 'auto';
-    vid.src = INTRO;
-    vid.load();
-
-    const fallback = setTimeout(proceed, 6000);
-
+    // A slow asset, unavailable WebGL, or a backgrounded tab must never trap the visitor.
+    const timeout = window.setTimeout(() => setLeaving(true), reduced ? 1200 : 4500);
     return () => {
-      clearTimeout(fallback);
-      clearTimeout(timerRef.current);
+      cancelled = true;
+      window.clearTimeout(timeout);
+      document.body.style.overflow = previousOverflow;
     };
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
-    if (phase === 'intro' && videoRef.current) {
-      const v = videoRef.current;
-      v.playbackRate = 2;
-      v.play().catch(() => onDone());
-    }
-  }, [phase, onDone]);
+    if (assetsReady && (reduced || revealDone)) setLeaving(true);
+  }, [assetsReady, reduced, revealDone]);
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black overflow-hidden">
-      {phase === 'loading' ? (
-        <img
-          src={GIF}
-          alt=""
-          className="w-32 h-32 md:w-40 md:h-40 object-contain pointer-events-none select-none"
-        />
+    <motion.div
+      role="status"
+      aria-label="Opening ZEXVRO"
+      data-lenis-prevent
+      initial={false}
+      animate={{ opacity: leaving ? 0 : 1, scale: leaving && !reduced ? 1.025 : 1 }}
+      transition={{ duration: reduced ? 0 : 0.4, ease }}
+      onAnimationComplete={() => { if (leaving) onDone(); }}
+      className="fixed inset-0 z-[10000] flex touch-none flex-col items-center justify-center overflow-hidden bg-black"
+    >
+      {reduced ? (
+        <img src="/logo-transparent.png" alt="" width={112} height={112} className="h-28 w-28 object-contain" />
       ) : (
-        <video
-          ref={videoRef}
-          muted
-          playsInline
-          onEnded={onDone}
-          className="w-full h-full object-contain"
-        >
-          <source src={INTRO} type="video/mp4" />
-        </video>
+        <GlassIconReveal
+          logo="/logo-transparent.png"
+          label="ZEXVRO"
+          look="dark"
+          background="#000000"
+          logoColor="#ffffff"
+          tileSize={220}
+          loop={false}
+          speed={1.5}
+          tuning={{ present: 1.9, glide: 1.5 }}
+          onRevealComplete={finishReveal}
+          className="h-[min(80vw,380px)] w-[min(80vw,380px)] cursor-default"
+        />
       )}
-    </div>
+    </motion.div>
   );
 }

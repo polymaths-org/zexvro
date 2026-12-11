@@ -8,6 +8,16 @@ import { useScroll } from './ScrollProvider';
 // stops moving short of the target (a pinned section can hold a smooth scroll), the rest is jumped.
 // Any wheel, touch or key input hands control back to the reader.
 function scrollToTarget(lenis: Lenis, target: HTMLElement): () => void {
+  const inset = target.id === 'home' ? 0 : 88;
+  // Numeric destinations avoid applying both our navbar inset and the target's CSS scroll margin.
+  const destination = () => Math.min(
+    document.documentElement.scrollHeight - window.innerHeight,
+    Math.max(0, window.scrollY + target.getBoundingClientRect().top - inset),
+  );
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    lenis.scrollTo(destination(), { immediate: true });
+    return () => {};
+  }
   let checks = 0;
   let lastY = -1;
   let timer = 0;
@@ -18,20 +28,20 @@ function scrollToTarget(lenis: Lenis, target: HTMLElement): () => void {
     window.removeEventListener('keydown', cancel);
   };
   const reaim = () => {
-    if (Math.abs(target.getBoundingClientRect().top) <= 2 || ++checks > 12) return cancel();
+    if (Math.abs(destination() - window.scrollY) <= 2 || ++checks > 12) return cancel();
     if (window.scrollY === lastY) {
       ScrollTrigger.refresh();
-      lenis.scrollTo(target, { offset: 0, immediate: true });
-      if (Math.abs(target.getBoundingClientRect().top) > 2) {
-        window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top, behavior: 'auto' });
+      lenis.scrollTo(destination(), { immediate: true });
+      if (Math.abs(destination() - window.scrollY) > 2) {
+        window.scrollTo({ top: destination(), behavior: 'instant' });
       }
     } else {
-      lenis.scrollTo(target, { offset: 0, duration: 0.4 });
+      lenis.scrollTo(destination(), { duration: 0.4 });
     }
     lastY = window.scrollY;
     timer = window.setTimeout(reaim, 700);
   };
-  lenis.scrollTo(target, { offset: 0, duration: 1.2 });
+  lenis.scrollTo(destination(), { duration: 1 });
   timer = window.setTimeout(reaim, 1300);
   window.addEventListener('wheel', cancel, { passive: true });
   window.addEventListener('touchstart', cancel, { passive: true });
